@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NicheThumb AI Studio</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --panel: #181b24;
+      --border: #2a2f3d;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #6366f1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 14px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 4px;
+    }
+
+    .app-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .control-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    select,
+    input[type="text"],
+    input[type="file"],
+    textarea {
+      width: 100%;
+      background: #0f1117;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 68px;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .row > div {
+      flex: 1;
+    }
+
+    input[type="color"] {
+      width: 100%;
+      height: 40px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+    }
+
+    .niche-tips {
+      background: rgba(99, 102, 241, 0.15);
+      border-left: 3px solid var(--accent);
+      padding: 10px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      line-height: 1.4;
+      color: #d1d5db;
+      margin-top: 10px;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    button {
+      background: #252a37;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.active {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    button.ai-btn {
+      background: linear-gradient(135deg, #6366f1, #ec4899);
+      border: none;
+      color: #ffffff;
+      width: 100%;
+      margin-top: 8px;
+      font-size: 0.92rem;
+    }
+
+    button.ai-btn:disabled {
+      opacity: 0.6;
+    }
+
+    button.download-btn {
+      background: #10b981;
+      border-color: #10b981;
+      color: #042118;
+    }
+
+    .status-text {
+      font-size: 0.8rem;
+      color: #a5b4fc;
+      margin-top: 6px;
+      text-align: center;
+      min-height: 18px;
+    }
+
+    .canvas-wrapper {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #11131a;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      transition: filter 0.2s ease, transform 0.2s ease;
+    }
+
+    canvas.blur-test {
+      filter: blur(4px);
+      transform: scale(0.45);
+    }
+
+    .export-box {
+      margin-top: 14px;
+      padding: 10px;
+      background: #0f1117;
+      border-radius: 8px;
+      display: none;
+      text-align: center;
+    }
+
+    .export-box img {
+      width: 100%;
+      border-radius: 6px;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>NicheThumb AI Studio</h1>
+    <p>AI Background Generator + Mobile Thumbnail Editor</p>
+  </header>
+
+  <div class="app-grid">
+    <!-- Preview Card -->
+    <div class="card">
+      <div class="btn-group">
+        <button id="blurToggleBtn" type="button">👁️ Blur Test</button>
+        <button id="gridToggleBtn" type="button">📐 Grid</button>
+        <button class="download-btn" id="downloadBtn" type="button">⬇️ Save Image</button>
+      </div>
+
+      <div class="canvas-wrapper">
+        <canvas id="thumbCanvas" width="1280" height="720"></canvas>
+      </div>
+
+      <div class="export-box" id="exportBox">
+        <p style="font-size: 0.82rem; color: #10b981;">Tap and hold the image below to save it:</p>
+        <img id="exportedImg" alt="Generated Thumbnail" />
+      </div>
+    </div>
+
+    <!-- AI Generator Card -->
+    <div class="card">
+      <div class="control-group">
+        <label for="aiPrompt">✨ AI Image Prompt (Describe your background)</label>
+        <textarea id="aiPrompt" placeholder="Describe the thumbnail background you want AI to create..."></textarea>
+        <button class="ai-btn" id="generateAiBtn" type="button">✨ Generate AI Thumbnail Image</button>
+        <div class="status-text" id="aiStatus"></div>
+      </div>
+    </div>
+
+    <!-- Controls Card -->
+    <div class="card">
+      <div class="control-group">
+        <label for="nicheSelect">1. Select Creator Niche</label>
+        <select id="nicheSelect">
+          <option value="gaming">Gaming & Live Streams</option>
+          <option value="auto">Cars, Bikes & Edits</option>
+          <option value="kids">Kids & Nursery Rhymes</option>
+          <option value="facts">Science, Facts & Hydraulic Press</option>
+          <option value="tech">Tech & Coding</option>
+        </select>
+        <div class="niche-tips" id="nicheTipBox"></div>
+      </div>
+
+      <div class="control-group">
+        <label for="mainText">2. Main Headline</label>
+        <input type="text" id="mainText" value="I BROKE THE GAME!" maxlength="32" />
+      </div>
+
+      <div class="control-group">
+        <label for="subBadge">3. Corner Badge</label>
+        <input type="text" id="subBadge" value="WORLD RECORD" maxlength="18" />
+      </div>
+
+      <div class="control-group">
+        <label for="bgUpload">4. Or Upload Own Photo</label>
+        <input type="file" id="bgUpload" accept="image/*" />
+      </div>
+
+      <div class="control-group row">
+        <div>
+          <label for="primaryColor">Theme Color</label>
+          <input type="color" id="primaryColor" value="#ff2e63" />
+        </div>
+        <div>
+          <label for="textColor">Text Color</label>
+          <input type="color" id="textColor" value="#ffe600" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("thumbCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const nicheSelect = document.getElementById("nicheSelect");
+    const mainText = document.getElementById("mainText");
+    const subBadge = document.getElementById("subBadge");
+    const bgUpload = document.getElementById("bgUpload");
+    const primaryColor = document.getElementById("primaryColor");
+    const textColor = document.getElementById("textColor");
+    const aiPrompt = document.getElementById("aiPrompt");
+    const generateAiBtn = document.getElementById("generateAiBtn");
+    const aiStatus = document.getElementById("aiStatus");
+
+    const nicheTipBox = document.getElementById("nicheTipBox");
+    const blurToggleBtn = document.getElementById("blurToggleBtn");
+    const gridToggleBtn = document.getElementById("gridToggleBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const exportBox = document.getElementById("exportBox");
+    const exportedImg = document.getElementById("exportedImg");
+
+    let uploadedImg = null;
+    let showGrid = false;
+
+    const nichePresets = {
+      gaming: {
+        primary: "#ff2e63",
+        text: "#ffe600",
+        headline: "I BROKE THE GAME!",
+        badge: "WORLD RECORD",
+        prompt: "epic futuristic battle royale gaming scene with glowing neon explosions on the right side, dramatic lighting, 4k youtube thumbnail style, no text",
+        tip: "Gaming Tip: Keep the main subject on the right so your headline stays readable on the left."
+      },
+      auto: {
+        primary: "#ef4444",
+        text: "#ffffff",
+        headline: "1000 HP BEAST!",
+        badge: "4K EDIT",
+        prompt: "sleek matte black sports car drifting at night with glowing red taillights and smoke on the right side, cinematic automotive photography, no text",
+        tip: "Auto Tip: Dark night backgrounds with red or cyan highlights make cars and bikes pop."
+      },
+      kids: {
+        primary: "#3b82f6",
+        text: "#fde047",
+        headline: "SING ALONG FUN!",
+        badge: "KIDS RHYMES",
+        prompt: "colorful 3d animated cartoon jungle with cute smiling animals on the right side, bright sunny sky, pixar style, no text",
+        tip: "Kids Tip: Bright primary blues, yellows, and friendly 3D visuals attract higher clicks."
+      },
+      facts: {
+        primary: "#f59e0b",
+        text: "#ffffff",
+        headline: "WHAT HAPPENS NEXT?",
+        badge: "100 TONS",
+        prompt: "industrial hydraulic press machine crushing a glowing molten metal sphere with sparks flying on the right side, dramatic studio lighting, 4k, no text",
+        tip: "Facts & Experiments Tip: Show the peak moment of tension on the right side of the frame."
+      },
+      tech: {
+        primary: "#06b6d4",
+        text: "#ffffff",
+        headline: "DON'T BUY THIS YET",
+        badge: "HONEST REVIEW",
+        prompt: "sleek futuristic smartphone floating over a dark desk with cyan neon rim lighting on the right side, ultra sharp product photo, no text",
+        tip: "Tech Tip: Clean dark gradients with crisp cyan borders look modern and trustworthy."
+      }
+    };
+
+    function drawRoundedRect(x, y, width, height, radius) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
